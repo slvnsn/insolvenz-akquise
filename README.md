@@ -16,7 +16,29 @@ Akquise-Mail mit Flyer und übergibt sie an Outlook.
 3. Im Terminal: `pip install -r requirements.txt`
 4. Test: `python -m pytest`
 
-## Täglicher Ablauf
+## Datenquelle: Insolvenz-Radar API (Standard)
+
+1. Bei https://insolvenz-radar.de ein Konto anlegen (kostenlose Testversion, 7 Tage) und
+   den API-Key unter den API-Einstellungen kopieren.
+2. Key **nicht** in den Code schreiben, sondern entweder
+   - Umgebungsvariable `INSOLVENZ_RADAR_API_KEY` setzen (in PyCharm: *Run Configuration →
+     Environment variables*), oder
+   - `config.local.yaml` anlegen:
+     ```yaml
+     insolvenz_radar:
+       api_key: "DEIN-KEY"
+     ```
+3. `python -m akquise api-test` prüft Key und Restkontingent.
+4. `python -m akquise web` starten, http://127.0.0.1:5000 öffnen, „Neue Einträge abrufen“.
+
+Einstellungen unter `insolvenz_radar` in `config.yaml`: Verfahrensarten (`typen`),
+Zeitraum (`tage_zurueck`), `per_page` (Testversion: 3), `max_abrufe` pro Lauf und
+zusätzliche API-Filter (z. B. Gericht, Sitz). Die API liefert Verwalter mit Kanzlei,
+Adresse, Telefon und E-Mail; der Bekanntmachungstext (`message`), Branche und
+Kennzahlen gibt es erst ab dem Business-Tarif. Bei erreichtem Tageslimit (429) wird
+der Lauf mit den bis dahin geladenen Treffern sauber beendet.
+
+## Fallback: Ordner-Import (`quelle.typ: ordner`)
 
 1. Auf https://neu.insolvenzbekanntmachungen.de die Suche ausführen (z. B. Datum = gestern,
    Gegenstand „Sicherungsmaßnahmen“ und „Eröffnungen“).
@@ -24,8 +46,7 @@ Akquise-Mail mit Flyer und übergibt sie an Outlook.
    - `.txt` (Text kopieren; mehrere Bekanntmachungen durch eine Zeile `---` trennen),
    - `.html` (Seite speichern) oder
    - `.pdf` (als PDF drucken).
-3. `python -m akquise web` starten und http://127.0.0.1:5000 öffnen.
-4. „Eingang jetzt einlesen“ klicken. Einträge prüfen, „Vorschau“ ansehen,
+3. `python -m akquise web` starten, http://127.0.0.1:5000 öffnen, „Neue Einträge abrufen“ klicken. Einträge prüfen, „Vorschau“ ansehen,
    „Freigeben & senden“ oder „Ablehnen“.
 
 Weitere Befehle: `python -m akquise lauf` (nur einlesen), `python -m akquise liste`,
@@ -52,7 +73,7 @@ E-Mail-Adresse; dann wird sie hier ergänzt.
 
 ```
 akquise/
-  quellen/      austauschbare Datenquellen (ordner = Import, portal = gesperrt)
+  quellen/      austauschbare Datenquellen (insolvenz_radar = API, ordner = Import, portal = gesperrt)
   parser.py     Textanalyse der Bekanntmachung (auch PDF/HTML)
   filter.py     Filter + Score
   recherche.py  Firmenrecherche (Platzhalter: Such-Links; später API anbinden)
@@ -69,7 +90,7 @@ akquise/
 untersagt automatisierte Zugriffe (Stand 12/2026), und § 2 InsBekV verpflichtet den Betreiber,
 die Daten vor Missbrauch zu schützen. Die Portal-Quelle prüft deshalb die robots.txt und
 bricht ab. Bis zur Klärung (z. B. Anfrage beim Betreiber oder lizenzierter Datendienst)
-läuft die Datenbeschaffung über den Ordner-Import.
+läuft die Datenbeschaffung über die Insolvenz-Radar API bzw. den Ordner-Import.
 
 **E-Mail-Werbung (UWG § 7 Abs. 2 Nr. 2):** Werbe-Mails brauchen auch gegenüber Kanzleien
 (B2B) grundsätzlich eine vorherige ausdrückliche Einwilligung; Ausnahme ist im Wesentlichen

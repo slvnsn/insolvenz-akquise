@@ -2,6 +2,7 @@
     python -m akquise lauf          # Eingang einlesen, filtern, Freigabeliste füllen
     python -m akquise web           # Freigabeliste im Browser öffnen
     python -m akquise liste         # Freigabeliste in der Konsole
+    python -m akquise api-test      # Insolvenz-Radar: Key und Restkontingent prüfen
     python -m akquise senden        # alle freigegebenen Einträge versenden (gemäß Modus)
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ from .versand import VersandFehler, versende
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="akquise")
-    ap.add_argument("befehl", choices=["lauf", "web", "liste", "senden"])
+    ap.add_argument("befehl", choices=["lauf", "web", "liste", "senden", "api-test"])
     ap.add_argument("--config", default=None)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -38,6 +39,9 @@ def main(argv: list[str] | None = None) -> None:
             except VersandFehler as e:
                 print(k.id, "FEHLER:", e)
                 db.setze_status(k.id, "fehler", str(e))
+    elif args.befehl == "api-test":
+        from .quellen.insolvenz_radar import InsolvenzRadarQuelle
+        print(InsolvenzRadarQuelle(cfg).status())
     elif args.befehl == "web":
         from .web import erstelle_app
         erstelle_app(cfg, db).run(host=cfg["web"]["host"], port=cfg["web"]["port"], debug=False)

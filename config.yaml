@@ -4,12 +4,23 @@
 datenbank: daten/akquise.sqlite
 
 quelle:
+  # "insolvenz_radar": Abruf über die Insolvenz-Radar API (Abschnitt insolvenz_radar unten)
   # "ordner": liest gespeicherte Bekanntmachungen (.txt, .html, .pdf) aus daten/eingang/
   # "portal": automatischer Abruf. Aktuell gesperrt, weil robots.txt des Portals
   #           automatisierte Zugriffe untersagt (siehe README, Abschnitt Rechtliches).
-  typ: ordner
+  typ: insolvenz_radar   # Fallback: ordner
   eingang: daten/eingang
   archiv: daten/archiv
+
+insolvenz_radar:
+  # API-Key NICHT hier eintragen: Umgebungsvariable INSOLVENZ_RADAR_API_KEY
+  # oder config.local.yaml -> insolvenz_radar: { api_key: "..." }
+  basis_url: https://api.insolvenz-radar.de/v1
+  typen: [sicherungsmassnahme, eroeffnung]   # API-Werte, siehe insolvenz-radar.de/api
+  tage_zurueck: 1        # Veröffentlichungen von gestern bis heute
+  per_page: 3            # Free/Light: max. 3, Standard: 25, Business: 100
+  max_abrufe: 5          # Obergrenze HTTP-Abrufe pro Lauf (Testversion schonen)
+  filter: {}             # weitere API-Parameter, z. B. { gericht: "Köln", sitz: "Köln*" }
 
 filter:
   # Nur diese Veröffentlichungsarten berücksichtigen (Stichworte im Text, Kleinschreibung egal)
