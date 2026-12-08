@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+daten/*.sqlite
+daten/eingang/*
+!daten/eingang/.gitkeep
+daten/ausgang/
+daten/archiv/
+config.local.yaml
+vorlagen/flyer.pdf

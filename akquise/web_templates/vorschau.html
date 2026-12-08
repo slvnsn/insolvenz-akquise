@@ -1,0 +1,9 @@
+{% extends "basis.html" %}{% block inhalt %}
+<p><a href="/">← zurück</a></p>
+<h2>{{ mail.betreff }}</h2>
+<p>An: <b>{{ mail.an }}</b> · Anhänge: {{ mail.anhaenge|map(attribute="name")|join(", ") or "keine (vorlagen/flyer.pdf fehlt)" }}</p>
+{% if problem %}<div class="fehler">{{ problem }}</div>{% endif %}
+<div style="background:#fff;border:1px solid #ddd;padding:16px">{{ mail.html|safe }}</div>
+<h3>Original-Bekanntmachung</h3>
+<pre style="white-space:pre-wrap;background:#fff;border:1px solid #ddd;padding:12px">{{ k.bekanntmachung.text }}</pre>
+{% endblock %}

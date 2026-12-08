@@ -1,0 +1,57 @@
+# Zentrale Konfiguration. Eigene Anpassungen am besten in config.local.yaml
+# (gleiche Struktur, überschreibt diese Datei, wird nicht ins Repo eingecheckt).
+
+datenbank: daten/akquise.sqlite
+
+quelle:
+  # "ordner": liest gespeicherte Bekanntmachungen (.txt, .html, .pdf) aus daten/eingang/
+  # "portal": automatischer Abruf. Aktuell gesperrt, weil robots.txt des Portals
+  #           automatisierte Zugriffe untersagt (siehe README, Abschnitt Rechtliches).
+  typ: ordner
+  eingang: daten/eingang
+  archiv: daten/archiv
+
+filter:
+  # Nur diese Veröffentlichungsarten berücksichtigen (Stichworte im Text, Kleinschreibung egal)
+  arten:
+    - vorläufige insolvenzverwaltung
+    - sicherungsmaßnahmen
+    - eröffnung
+  # Nur Unternehmen mit diesen Rechtsformen (leer = alle Unternehmen)
+  rechtsformen: [GmbH, "GmbH & Co. KG", UG, AG, KG, OHG, "e.K.", GbR, mbH]
+  # Verfahren gegen Privatpersonen / Verbraucher immer ausschließen
+  privatpersonen_ausschliessen: true
+  # Nur diese Gerichte (leer = alle), z. B. ["Amtsgericht Köln", "Amtsgericht Bonn"]
+  gerichte: []
+  # Treffer, deren Text eines dieser Wörter enthält, werden aussortiert
+  ausschluss_stichworte: [Nachlass, Verbraucherinsolvenz, Restschuldbefreiung]
+  # Optional: Stichworte, die den Score erhöhen (z. B. Branchen)
+  bevorzugte_stichworte: [Bau, Logistik, Maschinen, Produktion, Handel]
+  mindest_score: 0
+
+versand:
+  # "dry_run": schreibt .eml-Dateien nach daten/ausgang/ (kein Outlook nötig)
+  # "outlook_entwurf": legt die Mail als Entwurf in Outlook ab (Windows + Outlook)
+  # "outlook_senden": sendet wirklich. Nur wirksam, wenn echt_senden: true
+  modus: dry_run
+  echt_senden: false
+  ausgang: daten/ausgang
+  betreff: "Unterstützung im Verfahren {{ az }} – {{ schuldner }}"
+  vorlage: vorlagen/anschreiben.html.j2
+  flyer: vorlagen/flyer.pdf
+  # UWG § 7: E-Mail-Werbung nur mit Einwilligung/Bestandskontakt.
+  # Bei true werden Kanzleien ohne Vermerk nicht per Mail angeschrieben.
+  nur_mit_einwilligung: true
+
+absender:
+  firma: "Muster Insolvenzdienste GmbH"
+  name: "Silvan Muster"
+  position: "Geschäftsführer"
+  telefon: "+49 000 000000"
+  email: "info@example.de"
+  web: "www.example.de"
+  adresse: "Musterstraße 1, 00000 Musterstadt"
+
+web:
+  host: 127.0.0.1
+  port: 5000

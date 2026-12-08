@@ -1,0 +1,26 @@
+{% extends "basis.html" %}{% block inhalt %}
+<h1>Freigabeliste</h1>
+<div class="modus">Versandmodus: <b>{{ modus }}</b>{% if modus == "dry_run" %} (Test, es wird nichts versendet){% elif modus == "outlook_entwurf" %} (nur Entwurf in Outlook){% elif not echt %} (echter Versand gesperrt){% endif %}</div>
+<form method="post" action="/lauf" style="display:inline"><button>Eingang jetzt einlesen</button></form>
+<p class="tabs">{% for s, n in zaehler.items() %}<a href="/?status={{s}}" class="{{ 'aktiv' if s==status }}">{{s}} ({{n}})</a>{% endfor %}</p>
+<table><tr><th>Score</th><th>Verfahren</th><th>Schuldner</th><th>Verwalter / Kanzlei</th><th>Empfänger</th><th>Recherche</th><th></th></tr>
+{% for k, email, problem in eintraege %}{% set b = k.bekanntmachung %}
+<tr>
+ <td>{{ k.score }}</td>
+ <td>{{ b.az }}<br><span class="klein">{{ b.gericht }}<br>{{ b.datum }} · {{ b.art }}</span></td>
+ <td><b>{{ b.schuldner }}</b><br><span class="klein">{{ b.sitz }} {{ b.register }}</span></td>
+ <td>{{ b.verwalter }}<br><span class="klein">{{ b.verwalter_titel }}<br>{{ b.kanzlei }}<br>{{ b.kanzlei_adresse }}</span></td>
+ <td>{{ email or "–" }}{% if problem %}<br><span class="warn">{{ problem }}</span>{% endif %}</td>
+ <td class="klein">{% for name, url in (k.recherche.get("links") or {}).items() %}<a href="{{url}}" target="_blank">{{name}}</a><br>{% endfor %}{{ k.hinweis }}</td>
+ <td style="white-space:nowrap">
+  <a href="/vorschau/{{k.id}}">Vorschau</a><br>
+  {% if k.status in ["neu", "fehler"] %}
+  <form method="post" action="/freigeben/{{k.id}}" style="display:inline"><button class="gruen" {{ "disabled" if problem }}>Freigeben &amp; senden</button></form>
+  <form method="post" action="/ablehnen/{{k.id}}" style="display:inline"><button class="grau">Ablehnen</button></form>
+  {% else %}
+  <form method="post" action="/zuruecksetzen/{{k.id}}" style="display:inline"><button class="grau">Zurück auf neu</button></form>
+  {% endif %}
+ </td>
+</tr>{% else %}<tr><td colspan="7">Keine Einträge.</td></tr>{% endfor %}
+</table>
+{% endblock %}

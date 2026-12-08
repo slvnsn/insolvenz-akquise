@@ -1,0 +1,22 @@
+{# PLATZHALTER-Anschreiben. Wird später durch das finale Anschreiben ersetzt.
+   Verfügbare Variablen: anrede, verwalter, kanzlei, schuldner, az, gericht, art,
+   sitz, datum, recherche, absender #}
+<p>{{ anrede }},</p>
+
+<p>wir haben gesehen, dass Sie im Verfahren <strong>{{ schuldner }}</strong>
+({{ gericht }}, Az. {{ az }}) zum {{ art or "Insolvenzverwalter" }} bestellt wurden.</p>
+
+<p>{{ absender.firma }} unterstützt Insolvenzverwalter bei Gutachten, Betriebsfortführung,
+Abwicklung und Verwertung. [PLATZHALTER: Leistungsbeschreibung]</p>
+
+<p>Im Anhang finden Sie unseren Flyer. Gern stellen wir uns kurz telefonisch vor.</p>
+
+<p>Mit freundlichen Grüßen<br>
+{{ absender.name }}<br>
+{{ absender.position }}<br>
+{{ absender.firma }}<br>
+{{ absender.adresse }}<br>
+Tel. {{ absender.telefon }} · {{ absender.email }} · {{ absender.web }}</p>
+
+<p style="font-size:small;color:#666">Sie möchten keine weiteren Informationen von uns erhalten?
+Eine kurze Antwort genügt, wir tragen Sie dann aus unserem Verteiler aus.</p>
